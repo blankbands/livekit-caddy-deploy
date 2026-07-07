@@ -1,0 +1,34 @@
+# LiveKit server configuration.
+# Full reference: https://docs.livekit.io/home/self-hosting/config/
+
+port: 7880 # HTTP/WebSocket signaling port, only reachable via Caddy's reverse proxy
+bind_addresses:
+  - "0.0.0.0"
+
+rtc:
+  tcp_port: 7881 # fallback for clients whose network blocks UDP
+  port_range_start: 50000
+  port_range_end: 60000
+  use_external_ip: true
+
+# Populated from environment variables at container start — see .env.example.
+# Never hardcode real values here; this file is committed to version control.
+keys:
+  ${LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET}
+
+turn:
+  enabled: true
+  domain: ${LIVEKIT_DOMAIN}
+  tls_port: 5349
+  udp_port: 3478
+
+# Uncomment and point at your application server to receive room/participant/
+# track lifecycle events (room_started, participant_joined, track_published, ...).
+# Verify the request signature server-side before trusting the payload.
+# webhook:
+#   api_key: ${LIVEKIT_API_KEY}
+#   urls:
+#     - https://your-app.example.com/api/livekit/webhook
+
+logging:
+  level: info

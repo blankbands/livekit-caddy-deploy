@@ -1,0 +1,21 @@
+{
+	email {$ACME_EMAIL}
+}
+
+{$LIVEKIT_DOMAIN} {
+	# LiveKit speaks plain WebSocket (ws://) internally; Caddy terminates TLS
+	# and upgrades the connection, so browsers connect over wss:// only.
+	reverse_proxy livekit:7880 {
+		header_up Host {host}
+		header_up X-Real-IP {remote}
+	}
+
+	encode gzip zstd
+
+	log {
+		output file /data/access.log {
+			roll_size 10mb
+			roll_keep 5
+		}
+	}
+}

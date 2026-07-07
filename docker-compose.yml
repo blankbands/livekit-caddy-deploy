@@ -1,0 +1,45 @@
+volumes:
+  caddy_data:
+  caddy_config:
+
+networks:
+  edge:
+    driver: bridge
+
+services:
+  livekit:
+    image: livekit/livekit-server:v1.7
+    container_name: livekit
+    restart: unless-stopped
+    command: --config /etc/livekit.yaml
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml:ro
+    env_file:
+      - .env
+    networks:
+      - edge
+    ports:
+      # Caddy fronts the HTTP/WebSocket port over TLS, so it stays internal to
+      # the compose network. TCP/UDP media ports have no HTTP semantics for
+      # Caddy to proxy, so they're published straight through to clients.
+      - "7881:7881/tcp"
+      - "50000-60000:50000-60000/udp"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: caddy
+    restart: unless-stopped
+    depends_on:
+      - livekit
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp" # HTTP/3
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    env_file:
+      - .env
+    networks:
+      - edge

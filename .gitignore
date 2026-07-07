@@ -1,0 +1,12 @@
+# Real environment values — never commit actual secrets
+.env
+
+# LiveKit / Caddy runtime state
+caddy_data/
+caddy_config/
+data/
+
+# OS/editor cruft
+.DS_Store
+*.swp
+.vscode/
